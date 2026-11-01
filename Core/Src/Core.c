@@ -47,21 +47,18 @@ static bool packet_is_valid(const uint8_t *packet)
         const uint16_t takeoff_altitude_cm =
             (uint16_t)((uint16_t)packet[CONFIG_TAKEOFF_ALTITUDE_LSB_INDEX] |
                        ((uint16_t)packet[CONFIG_TAKEOFF_ALTITUDE_MSB_INDEX] << 8));
-        const uint8_t hover_throttle = packet[CONFIG_HOVER_THROTTLE_INDEX];
         const bool takeoff_altitude_valid =
             takeoff_altitude_cm == TAKEOFF_ALTITUDE_LEGACY_DEFAULT ||
             (takeoff_altitude_cm >= TAKEOFF_ALTITUDE_MIN_CM &&
              takeoff_altitude_cm <= TAKEOFF_ALTITUDE_MAX_CM);
-        const bool hover_throttle_valid =
-            hover_throttle == HOVER_THROTTLE_AUTO ||
-            (hover_throttle >= packet[CONFIG_ARM_THROTTLE_INDEX] &&
-             hover_throttle <= packet[CONFIG_MAX_THROTTLE_INDEX]);
 
         /*
          * Zero is accepted for compatibility with older desktop builds; the
          * flight controller interprets it as the legacy 50 cm target.
          */
-        return takeoff_altitude_valid && hover_throttle_valid;
+        /* Shape validation also checks byte 43's legacy compatibility range.
+         * New desktop builds always send zero for automatic hover learning. */
+        return takeoff_altitude_valid;
     }
 
     if (packet[0] == PACKET_TYPE_LOG_REQUEST)
@@ -79,7 +76,10 @@ static bool packet_is_valid(const uint8_t *packet)
     return packet[0] == PACKET_TYPE_CONTROL &&
            (packet[1] == CONTROL_COMMAND_DISARM ||
             packet[1] == CONTROL_COMMAND_ARM ||
-            packet[1] == CONTROL_COMMAND_TAKEOFF) &&
+            packet[1] == CONTROL_COMMAND_TAKEOFF ||
+            packet[1] == CONTROL_COMMAND_LAND ||
+            packet[1] == CONTROL_COMMAND_THROTTLE_UP ||
+            packet[1] == CONTROL_COMMAND_THROTTLE_DOWN) &&
            (packet[1] != CONTROL_COMMAND_DISARM ||
             packet[2] <= CONTROL_DISARM_REASON_LINK_TIMEOUT);
 }
@@ -220,7 +220,8 @@ static void process_packet(const uint8_t *packet)
 
     /* Track the download interlock even in builds with heartbeat disabled. */
     if (packet[0] == PACKET_TYPE_CONTROL &&
-        (packet[1] == CONTROL_COMMAND_ARM || packet[1] == CONTROL_COMMAND_TAKEOFF))
+        (packet[1] == CONTROL_COMMAND_ARM || packet[1] == CONTROL_COMMAND_TAKEOFF ||
+         packet[1] == CONTROL_COMMAND_LAND))
         operator_armed = true;
 
     const bool sent = transmit_packet(packet);

@@ -11,15 +11,14 @@
 #define CONTROL_COMMAND_DISARM    0u
 #define CONTROL_COMMAND_ARM       1u
 #define CONTROL_COMMAND_TAKEOFF   2u
+#define CONTROL_COMMAND_LAND      3u
+#define CONTROL_COMMAND_THROTTLE_UP   4u
+#define CONTROL_COMMAND_THROTTLE_DOWN 5u
 #define CONFIG_TAKEOFF_ALTITUDE_LSB_INDEX 13u
 #define CONFIG_TAKEOFF_ALTITUDE_MSB_INDEX 14u
-#define CONFIG_ARM_THROTTLE_INDEX          1u
-#define CONFIG_MAX_THROTTLE_INDEX          3u
-#define CONFIG_HOVER_THROTTLE_INDEX        43u
 #define TAKEOFF_ALTITUDE_LEGACY_DEFAULT   0u
 #define TAKEOFF_ALTITUDE_MIN_CM           20u
 #define TAKEOFF_ALTITUDE_MAX_CM           300u
-#define HOVER_THROTTLE_AUTO               0u
 
 /* Set to 0 (or override with -DHEARTBEAT_FAILSAFE_ENABLED=0) to disable
  * the operator-silence DISARM transmission. */
