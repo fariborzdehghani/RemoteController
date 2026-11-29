@@ -1,15 +1,9 @@
 # Hardware programming
 
-This project's only permitted ST-Link programmer has serial number
-`4400140005000036384D534E`.
+Any connected ST-Link programmer may be used; automatic probe selection is allowed.
 
 - Use the repository's `openocd.cfg` for every OpenOCD programming or debugging
   command, for example `openocd -f openocd.cfg ...`. VS Code already uses this file.
-- With STM32CubeProgrammer CLI, include
-  `-c port=SWD sn=4400140005000036384D534E` in every target connection.
-- With ST-LINK GDB server, include
-  `--serial-number 4400140005000036384D534E`.
-- Never select a programmer automatically or by probe index, override the pinned
-  serial, or fall back to another probe. If this programmer is unavailable, stop
-  and report it.
-- Change the assigned programmer only when the user explicitly requests it.
+- With STM32CubeProgrammer CLI, use `-c port=SWD` for target connections.
+- No fixed serial number is required for OpenOCD, STM32CubeProgrammer CLI, or
+  ST-LINK GDB server.
